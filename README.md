@@ -76,27 +76,6 @@ proyecto-TD-CORDIS/
         └── figures/                 # Figures of the extension
 ```
 
-The notebooks are run from the `code/` folder: they read the data from `../data/` and write their
-results to `../results/`. Intermediate files (splits, TF-IDF matrices, embeddings) go to an
-`artifacts/` folder that is created when running and is not uploaded.
-
-The extension's predicted probabilities (`results/extension/probs/`, about 10 MB) are not included;
-the notebook regenerates them.
-
-### How to run
-
-```bash
-pip install -r requirements.txt
-python -m spacy download en_core_web_sm
-cd code
-jupyter notebook ProyectoTD.ipynb
-```
-
-The BERT fine-tuning needs a GPU (it was run on Google Colab with a T4); the rest of the main
-notebook also runs on a CPU, although the frozen BERT embeddings take a few hours.
-
-
-
 
 ## 4. Methodology
 
@@ -116,30 +95,30 @@ and per country, most frequent terms, word cloud and characteristic words of som
 | Validation | 4,793 | 15 % |
 | Test | 4,793 | 15 % |
 
-Every hyperparameter is chosen with the **validation macro F1**. The test set is used **only once**
+Every hyperparameter is chosen with the validation macro F1. The test set is used only once
 per model, after it has been chosen. Everything learned from the data (vocabulary, IDF, Word2Vec and
-scalers) is fitted **on train only** and then applied to validation and test. We use a fixed
+scalers) is fitted on train only and then applied to validation and test. We use a fixed
 validation split instead of cross-validation for computational reasons (BERT and the MLP). With
 4,793 validation projects the estimate is stable enough.
 
 ### 4.3 Preprocessing (for TF-IDF and Word2Vec)
 
-With **spaCy** (`en_core_web_sm`, without parser or NER): tokenization, **lemmatization**,
-**lowercasing**, removal of **stopwords**, of non-alphabetic tokens (numbers, punctuation) and of
+With spaCy: tokenization, lemmatization,
+lowercasing, removal of stopwords, of non-alphabetic tokens (numbers, punctuation) and of
 tokens of 2 letters or fewer. Example:
 
 > *"The incidence of paediatric onset Inflammatory Bowel Diseases (PIBD) has risen dramatically…"*
 > → `incidence paediatric onset inflammatory bowel diseases pibd rise dramatically …`
 
-The contextual embeddings use the **original text**, without preprocessing.
+The contextual embeddings use the original text, without preprocessing.
 
 ### 4.4 Vector representations
 
 | Representation | Decisions |
 |---|---|
 | **TF-IDF** | `TfidfVectorizer(min_df=5, max_df=0.5, sublinear_tf=True)`, unigrams only. Three settings were compared on validation: unigrams with min_df=5 (17,052 terms, F1 0.346), unigrams with min_df=2 (32,119, 0.345) and uni+bigrams with min_df=5 (111,268, 0.347). Since they are tied, we keep the simplest one. `max_df=0.5` removes the corpus boilerplate (*project*, *research*). The matrix has 0.63 % non-zero entries and is kept sparse. |
-| **Word2Vec** | **Trained on our corpus** (only the clean training abstracts): skip-gram, dimension 200, window 5, `min_count=5`, 10 epochs, 22,855 words with a vector. The document vector is the **mean** of the vectors of its words. **OOV words are ignored** (2.6 % in train and about 3.5 % in val/test). Only one validation document is left without any known word; it gets a zero vector. A `StandardScaler` fitted on train is applied afterwards. As a sanity check, the nearest words to *cancer* are *malignancy*, *prostate*, *breast*, *colorectal* and *tumour*. |
-| **Frozen BERT** | `bert-base-uncased` as a feature extractor, with fixed weights. We use **mean pooling** of the last layer, masking the padding with the `attention_mask`, which gives a 768-dimensional vector. Abstracts longer than **512 tokens are truncated**. Only **0.09 %** are affected (median 367 tokens, maximum 838), so splitting them into chunks is not worth it. A `StandardScaler` fitted on train is applied afterwards. The embeddings were computed on a Colab GPU and cached. |
+| **Word2Vec** | **Trained on our corpus** (only the clean training abstracts): skip-gram, dimension 200, window 5, `min_count=5`, 10 epochs, 22,855 words with a vector. The document vector is the mean of the vectors of its words. OOV words are ignored (2.6 % in train and about 3.5 % in val/test). Only one validation document is left without any known word; it gets a zero vector. A `StandardScaler` fitted on train is applied afterwards. As a sanity check, the nearest words to *cancer* are *malignancy*, *prostate*, *breast*, *colorectal* and *tumour*. |
+| **Frozen BERT** | `bert-base-uncased` as a feature extractor, with fixed weights. We use mean pooling of the last layer, masking the padding with the `attention_mask`, which gives a 768-dimensional vector. Abstracts longer than 512 tokens are truncated. Only 0.09 % are affected (median 367 tokens, maximum 838), so splitting them into chunks is not worth it. A `StandardScaler` fitted on train is applied afterwards. The embeddings were computed on a Colab GPU and cached. |
 
 ### 4.5 Models
 
@@ -153,12 +132,12 @@ The contextual embeddings use the **original text**, without preprocessing.
 
 - **Main metric: macro F1**, the mean of the F1 of the 39 classes, all with the same weight. Accuracy
   alone is not enough: with a 404:1 imbalance, a model can ignore the small classes and still have
-  good accuracy. We also report accuracy and **per-class F1**.
-- **Uncertainty:** 95 % confidence interval of the test macro F1 by **bootstrap** (1,000 resamples).
+  good accuracy. We also report accuracy and per-class F1.
+- **Uncertainty:** 95 % confidence interval of the test macro F1 by bootstrap (1,000 resamples).
   As a reference, an accuracy of about 0.6 with n = 4,793 has a 95 % CI of ±0.014.
-- **Criterion for comparing models:** **paired bootstrap**, which resamples the same projects for both
+- **Criterion for comparing models:** paired bootstrap, which resamples the same projects for both
   models. A difference is significant only if its 95 % CI does not contain 0. In practice this
-  requires macro-F1 differences larger than about **0.02**.
+  requires macro-F1 differences larger than about 0.02.
 
 ## 5. Results
 
@@ -168,7 +147,7 @@ The contextual embeddings use the **original text**, without preprocessing.
 
 - **Extreme imbalance.** The largest class, *biological sciences*, has 3,462 projects and the smallest,
   *other medical sciences*, only 9, with just 6 in train. At level 1, *natural sciences* dominates.
-- **Majority-class baseline:** accuracy 0.108 and **macro F1 0.005** at level 2. At level 1, accuracy
+- **Majority-class baseline:** accuracy 0.108 and macro F1 0.005 at level 2. At level 1, accuracy
   0.392 and macro F1 0.094.
 - **Missing values:** only in `masterCall` (58 %), `publicationID` (50 %), `patentID` (97 %) and 11
   dates. The text and the label are complete.
@@ -177,7 +156,7 @@ The contextual embeddings use the **original text**, without preprocessing.
 |---|---|---|
 | ![](results/figures/summary_length.png) | ![](results/figures/projects_per_year.png) | ![](results/figures/projects_per_country.png) |
 
-- Abstracts have **265 words on average** (median 276; the middle half lies between 257 and 289). The
+- Abstracts have 265 words on average (median 276; the middle half lies between 257 and 289). The
   distribution is very narrow and drops sharply above about 300 words, which suggests a length limit
   in the application form.
 - Most projects start between 2015 and 2021. There are 57 coordinating countries; the most frequent
@@ -209,7 +188,7 @@ epochs. Early stopping cuts training there, before the model overfits.
 
 ### 5.3 Comparison of representations and models (level 2)
 
-Sorted by **validation** macro F1, which is the criterion used to choose the best model:
+Sorted by validation macro F1, which is the criterion used to choose the best model:
 
 | Model | Val macro F1 | Test accuracy | **Test macro F1** | 95 % CI (test) |
 |---|---|---|---|---|
