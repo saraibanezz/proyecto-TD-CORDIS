@@ -1,11 +1,11 @@
 # Proyecto TD: thematic classification of H2020 research projects (CORDIS)
 
-Final project for **Data Processing** (Master in Telecommunication Engineering).
-We classify the research projects funded by the European Commission under **Horizon 2020** into their
-scientific area (**level-2 EuroSciVoc category**) using only the project **abstract**. We compare three
+Final project for Data Processing(Master in Telecommunication Engineering).
+We classify the research projects funded by the European Commission under Horizon 2020 into their
+scientific area (level-2 EuroSciVoc category) using only the project abstract. We compare three
 text representations (TF-IDF, Word2Vec and BERT contextual embeddings), two families of classifiers
 (logistic regression and a PyTorch neural network) and a fine-tuned BERT. As the extension, the
-problem is also solved as **multi-label classification** (section 7).
+problem is also solved as multi-label classification.
 
 ## Contents
 
@@ -31,9 +31,9 @@ to six levels. Following the assignment, the problem is fixed as follows:
 - **One label per project:** the **first** code of the project with a valid level-2 ancestor.
 - Projects without a valid label are discarded. **31,951 of 35,378 (90.31 %)** are kept, matching the
   control point in the assignment.
-- This leaves **39 level-2 classes** and **6 level-1 classes**. Level 1 is used as a control (section 5.5).
+- This leaves 39 level-2 classes and 6 level-1 classes. Level 1 is used as a control (section 5.5).
 
-It is a **multi-class and highly unbalanced** problem. The label is also partly arbitrary, because
+It is a multi-class and highly unbalanced problem. The label is also partly arbitrary, because
 most projects belong to several areas and we only accept the first one.
 
 ## 2. Data
@@ -44,15 +44,12 @@ most projects belong to several areas and we only accept the first one.
 | `SciVocCodes.xlsx` | For each EuroSciVoc code, its full path in the hierarchy (`full_path`). |
 
 Only `SciVocCodes.xlsx` (45 KB) is included in the repository, in [`data/`](data/).
-**`projects.xlsx` is not included** (about 35 MB, and the assignment asks not to upload it). To
+**`projects.xlsx` is not included** (about 35 MB). To
 reproduce the results:
 
-1. Download the data provided by the course (on Aula Global, as `H2020.zip`). The original data come
-   from the EU open data portal: <https://data.europa.eu/data/datasets/cordish2020projects>.
+1. Download the data. The original data come from the EU open data portal: <https://data.europa.eu/data/datasets/cordish2020projects>.
 2. Put `projects.xlsx` in the [`data/`](data/) folder, next to `SciVocCodes.xlsx`. The path can be
-   changed in the `DATA_DIR` variable in the configuration cell of each notebook (for example, to read
-   the files from Google Drive on Colab).
-
+   changed in the `DATA_DIR` variable in the configuration cell of each notebook.
 ## 3. Repository structure
 
 ```
