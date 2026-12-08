@@ -193,12 +193,12 @@ Sorted by validation macro F1, which is the criterion used to choose the best mo
 | Model | Val macro F1 | Test accuracy | **Test macro F1** | 95 % CI (test) |
 |---|---|---|---|---|
 | **LogReg + TF-IDF** | 0.391 | 0.500 | **0.383** | [0.360, 0.408] |
-| Fine-tuned BERT  | 0.360 | 0.581 | 0.369 | [0.353, 0.392] |
-| MLP + TF-IDF | 0.351 | 0.489 | 0.331 | [0.313, 0.356] |
-| MLP + Word2Vec | 0.315 | 0.473 | 0.321 | [0.301, 0.345] |
-| MLP + frozen BERT | 0.307 | 0.441 | 0.294 | [0.275, 0.316] |
-| LogReg + frozen BERT | 0.304 | 0.391 | 0.296 | [0.281, 0.312] |
-| LogReg + Word2Vec | 0.298 | 0.452 | 0.297 | [0.281, 0.318] |
+| Fine-tuned BERT  | 0.358 | 0.581 | 0.369 | [0.352, 0.392] |
+| MLP + TF-IDF | 0.350 | 0.497 | 0.343 | [0.323, 0.367] |
+| MLP + Word2Vec | 0.312 | 0.471 | 0.321 | [0.300, 0.346] |
+| MLP + frozen BERT | 0.308 | 0.432 | 0.279 | [0.263, 0.299] |
+| LogReg + frozen BERT | 0.305 | 0.392 | 0.296 | [0.281, 0.312] |
+| LogReg + Word2Vec | 0.297 | 0.387 | 0.297 | [0.281, 0.312] |
 | Majority class (baseline) | 0.005 | 0.108 | 0.005 | [0.005, 0.005] |
 
 
@@ -210,24 +210,24 @@ the others (difference in test macro F1, 95 % CI):
 
 | LogReg + TF-IDF vs… | Difference | 95 % CI | Significant? |
 |---|---|---|---|
-| Fine-tuned BERT | +0.013 | [−0.011, +0.036] | **No** |
-| MLP + TF-IDF | +0.051 | [+0.034, +0.069] | Yes |
-| MLP + Word2Vec | +0.062 | [+0.041, +0.084] | Yes |
-| LogReg + Word2Vec | +0.086 | [+0.065, +0.108] | Yes |
+| Fine-tuned BERT | +0.013 | [−0.010, +0.037] | **No** |
+| MLP + TF-IDF | +0.040 | [+0.021, +0.059] | Yes |
+| MLP + Word2Vec | +0.063 | [+0.041, +0.084] | Yes |
+| LogReg + Word2Vec | +0.087 | [+0.066, +0.109] | Yes |
 | LogReg + frozen BERT | +0.089 | [+0.067, +0.111] | Yes |
-| MLP + frozen BERT | +0.090 | [+0.065, +0.116] | Yes |
+| MLP + frozen BERT | +0.104 | [+0.081, +0.126] | Yes |
 
 **Reading:**
 
-- **Every model beats the baseline by far** (0.005), but the macro F1 stays between 0.29 and 0.38.
+- **Every model beats the baseline by far** (0.005), but the macro F1 stays between 0.28 and 0.38.
   That is not a bad result, as section 5.4 shows: a large part of the ceiling comes from the label.
 - **LogReg + TF-IDF and the fine-tuned BERT are tied.** Their difference (+0.013) falls inside the
   interval. Fine-tuning has a much higher **accuracy** (0.581 vs. 0.500), i.e. it gets more projects
   of the large classes right, but this does not translate into a better macro F1: it does not improve
   on the small classes. A linear model trained in minutes on a CPU ties with one that needs a GPU for
   about 40 minutes.
-- **TF-IDF is the best representation** with both classifiers, with significant differences (more than
-  0.05). Word2Vec and frozen BERT are tied with each other (≈0.29-0.32). To assign an area, **specific
+- **TF-IDF is the best representation** with both classifiers, with significant differences (0.04 or more). Word2Vec and frozen BERT are tied with each other
+  (≈0.28-0.32). To assign an area, **specific
   technical terms** are the best clue. TF-IDF keeps them intact, while averaging embeddings (Word2Vec,
   BERT mean pooling) dilutes them among the general vocabulary of the abstract. Frozen BERT, moreover,
   was not trained for this task, and the jump from 0.296 to 0.369 after fine-tuning confirms it.
@@ -269,9 +269,9 @@ the diagonal.
 | Model | Errors | Between siblings (same level 1) | Prediction is **another label of the project** | Strict → "relaxed" accuracy |
 |---|---|---|---|---|
 | **LogReg + TF-IDF** | 2,395 (50.0 %) | 34.9 % | **49.7 %** | 50.0 % → **74.9 %** |
-| Fine-tuned BERT | 2,009 (41.9 %) | 34.6 % | **54.8 %** | 58.1 % → **81.0 %** |
-| MLP + TF-IDF | 2,450 (51.1 %) | 34.9 % | 46.3 % | 48.9 % → 72.6 % |
-| LogReg + frozen BERT | 2,917 (60.9 %) | 35.6 % | 38.8 % | 39.1 % → 62.8 % |
+| Fine-tuned BERT | 2,009 (41.9 %) | 34.5 % | **54.6 %** | 58.1 % → **81.0 %** |
+| MLP + TF-IDF | 2,411 (50.3 %) | 34.8 % | 46.7 % | 49.7 % → 73.2 % |
+| LogReg + frozen BERT | 2,916 (60.8 %) | 35.5 % | 39.0 % | 39.2 % → 62.9 % |
 | *Random reference* | | *21.6 %* | | |
 
 - **Half of the errors are not real errors.** In 50-55 % of the mistakes of the best models, the
@@ -296,16 +296,17 @@ the diagonal.
 
 We repeat **the best configuration (LogReg + TF-IDF)** and, to compare the ranking of the
 representations, all the other combinations too, with the 6 level-1 classes and the same protocol
-(hyperparameters are chosen again on validation). Fine-tuning was not repeated at level 1
-(`RUN_FT_L1 = False`): it is not the best configuration and costs another 40 GPU minutes.
+(hyperparameters are chosen again on validation). The fine-tuned BERT is also repeated at level 1
+(`RUN_FT_L1 = True`, on a Colab GPU).
 
 | Model | Val macro F1 | Test accuracy | **Test macro F1** | 95 % CI (test) |
 |---|---|---|---|---|
-| **LogReg + TF-IDF** | 0.616 | 0.661 | **0.618** | [0.600, 0.635] |
-| MLP + TF-IDF | 0.601 | 0.662 | 0.600 | [0.578, 0.622] |
-| MLP + Word2Vec | 0.600 | 0.668 | 0.601 | [0.579, 0.622] |
-| MLP + frozen BERT | 0.581 | 0.651 | 0.583 | [0.562, 0.604] |
-| LogReg + frozen BERT | 0.572 | 0.644 | 0.572 | [0.549, 0.594] |
+| **Fine-tuned BERT** | 0.677 | 0.721 | **0.676** | [0.653, 0.695] |
+| LogReg + TF-IDF | 0.616 | 0.661 | 0.618 | [0.600, 0.635] |
+| MLP + TF-IDF | 0.599 | 0.669 | 0.590 | [0.567, 0.610] |
+| MLP + Word2Vec | 0.599 | 0.662 | 0.601 | [0.581, 0.621] |
+| MLP + frozen BERT | 0.579 | 0.647 | 0.585 | [0.564, 0.607] |
+| LogReg + frozen BERT | 0.571 | 0.644 | 0.572 | [0.549, 0.594] |
 | LogReg + Word2Vec | 0.571 | 0.654 | 0.578 | [0.555, 0.598] |
 | Majority class (baseline) | 0.094 | 0.392 | 0.094 | [0.091, 0.096] |
 
@@ -314,19 +315,26 @@ representations, all the other combinations too, with the 6 level-1 classes and 
 | Ranking of representations | Level 2 (39 classes) | Level 1 (6 classes) |
 |---|---|---|
 | Logistic regression | TF-IDF > Word2Vec ≈ BERT | TF-IDF > Word2Vec ≈ BERT |
-| MLP | TF-IDF > Word2Vec > BERT | Word2Vec ≈ TF-IDF > BERT |
+| MLP | TF-IDF > Word2Vec > BERT | Word2Vec ≈ TF-IDF ≈ BERT |
 
-- **The macro F1 goes up from 0.38 to 0.62** with 6 classes, and the baseline also rises, from 0.005 to 0.094.
-- **Does the ranking change?** With logistic regression, no: TF-IDF remains the best representation.
-  With the MLP, Word2Vec (0.601) moves ahead of TF-IDF (0.600), but the difference is 0.001, far below
-  the uncertainty (±0.02), so **we do not read it as a change in the ranking**.
+- **The macro F1 goes up from 0.38 to 0.62** with 6 classes for LogReg + TF-IDF, and the baseline also
+  rises, from 0.005 to 0.094.
+- **The ranking of models does change.** At level 1 the **fine-tuned BERT is clearly the best model**
+  (0.676, CI [0.653, 0.695]), and its interval does not overlap with that of LogReg + TF-IDF (0.618,
+  CI [0.600, 0.635]). At level 2 both were tied. With 6 broad classes, each with thousands of
+  examples, the fine-tuned model can exploit its understanding of the whole text, while at level 2 its
+  advantage is lost in the small classes.
+- **Does the ranking of representations change?** With logistic regression, no: TF-IDF remains the
+  best. With the MLP, Word2Vec (0.601) moves slightly ahead of TF-IDF (0.590) and BERT (0.585), but the
+  differences are about 0.01, below the uncertainty (±0.02), so **we read them as a tie**.
 - What does change is the **gap**. At level 2, TF-IDF leads by 0.05-0.09; at level 1, the dense
   representations are only 0.02-0.05 behind. Telling 6 broad branches apart depends on the general
   topic of the text, which averaged embeddings capture well. Telling 39 fine areas apart needs the
   lexical detail that TF-IDF keeps.
-- In the level-1 confusion matrix (in the notebook), *humanities* (0.83) and *medical and health
-  sciences* (0.81) are the easiest branches. *natural sciences* (0.59) is the hardest: it is confused
-  with *engineering and technology* (0.14) and with medicine (0.12).
+- In the level-1 confusion matrix of the best model (fine-tuned BERT, in the notebook), *medical and
+  health sciences* (0.78) and *natural sciences* (0.74) are the easiest branches. *agricultural
+  sciences* (0.51) is the hardest: it is confused with *engineering and technology* and with *natural
+  sciences* (0.19 each).
 
 ## 6. Conclusions and limitations
 
@@ -336,7 +344,8 @@ representations, all the other combinations too, with the 6 level-1 classes and 
    validation, and it is **statistically tied** with a fine-tuned BERT (0.369), which costs orders of
    magnitude more compute.
 2. **Vocabulary rules fine-grained classification.** TF-IDF significantly outperforms Word2Vec and
-   frozen BERT at level 2. With 6 classes the advantage shrinks and the ranking holds (or ties).
+   frozen BERT at level 2. With 6 classes the advantage shrinks and the ranking holds (or ties), and
+   the fine-tuned BERT becomes clearly the best model (0.676 vs. 0.618 for LogReg + TF-IDF).
 3. **The ceiling is in the label, not in the model.** About half of the errors of the best models
    predict another category that the project also has. If any of its labels is accepted, the accuracy
    goes from 50 % to 75 % (from 58 % to 81 % with fine-tuning). The remaining errors concentrate
@@ -357,8 +366,8 @@ representations, all the other combinations too, with the 6 level-1 classes and 
   sensible answers.
 - The hyperparameter search is **moderate** (small grids), and **no other** contextual model than
   `bert-base-uncased` was explored.
-- The fine-tuning ran on Colab (GPU) and the rest of the notebook was re-run on a CPU. PyTorch models
-  (the MLP) can differ slightly between CPU and GPU even with the same seed.
+- The whole notebook was run on Google Colab with a GPU (CUDA). PyTorch models (the MLP) can differ
+  slightly between CPU and GPU even with the same seed.
 
 ## 7. Extension: multi-label classification
 
