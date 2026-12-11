@@ -1,6 +1,6 @@
 # Proyecto TD: thematic classification of H2020 research projects (CORDIS)
 
-Final project for Data Processing(Master in Telecommunication Engineering).
+Final project for Data Processing (Master in Telecommunication Engineering).
 We classify the research projects funded by the European Commission under Horizon 2020 into their
 scientific area (level-2 EuroSciVoc category) using only the project abstract. We compare three
 text representations (TF-IDF, Word2Vec and BERT contextual embeddings), two families of classifiers
@@ -27,8 +27,8 @@ to six levels. Following the assignment, the problem is fixed as follows:
 
 - **Target: level 2 of the hierarchy.** Each code is walked up the hierarchy to its level-2 ancestor.
   Codes that do not reach level 2 are discarded.
-- **One label per project:** the **first** code of the project with a valid level-2 ancestor.
-- Projects without a valid label are discarded. **31,951 of 35,378 (90.31 %)** are kept, matching the
+- **One label per project:** the first code of the project with a valid level-2 ancestor.
+- Projects without a valid label are discarded. 31,951 of 35,378 (90.31 %) are kept, matching the
   control point in the assignment.
 - This leaves 39 level-2 classes and 6 level-1 classes. Level 1 is used as a control (section 5.5).
 
@@ -43,7 +43,7 @@ most projects belong to several areas and we only accept the first one.
 | `SciVocCodes.xlsx` | For each EuroSciVoc code, its full path in the hierarchy (`full_path`). |
 
 Only `SciVocCodes.xlsx` (45 KB) is included in the repository, in [`data/`](data/).
-**`projects.xlsx` is not included** (about 35 MB). To
+`projects.xlsx` is not included. To
 reproduce the results:
 
 1. Download the data. The original data come from the EU open data portal: <https://data.europa.eu/data/datasets/cordish2020projects>.
@@ -86,7 +86,7 @@ and per country, most frequent terms, word cloud and characteristic words of som
 
 ### 4.2 Train / validation / test split
 
-**Stratified** split by the level-2 label, with `random_state=42`:
+Stratified: split by the level-2 label, with `random_state=42`:
 
 | Split | Projects | % |
 |---|---|---|
@@ -116,7 +116,7 @@ The contextual embeddings use the original text, without preprocessing.
 | Representation | Decisions |
 |---|---|
 | **TF-IDF** | `TfidfVectorizer(min_df=5, max_df=0.5, sublinear_tf=True)`, unigrams only. Three settings were compared on validation: unigrams with min_df=5 (17,052 terms, F1 0.346), unigrams with min_df=2 (32,119, 0.345) and uni+bigrams with min_df=5 (111,268, 0.347). Since they are tied, we keep the simplest one. `max_df=0.5` removes the corpus boilerplate (*project*, *research*). The matrix has 0.63 % non-zero entries and is kept sparse. |
-| **Word2Vec** | **Trained on our corpus** (only the clean training abstracts): skip-gram, dimension 200, window 5, `min_count=5`, 10 epochs, 22,855 words with a vector. The document vector is the mean of the vectors of its words. OOV words are ignored (2.6 % in train and about 3.5 % in val/test). Only one validation document is left without any known word; it gets a zero vector. A `StandardScaler` fitted on train is applied afterwards. As a sanity check, the nearest words to *cancer* are *malignancy*, *prostate*, *breast*, *colorectal* and *tumour*. |
+| **Word2Vec** | Trained on our corpus (only the clean training abstracts): skip-gram, dimension 200, window 5, `min_count=5`, 10 epochs, 22,855 words with a vector. The document vector is the mean of the vectors of its words. OOV words are ignored (2.6 % in train and about 3.5 % in val/test). Only one validation document is left without any known word; it gets a zero vector. A `StandardScaler` fitted on train is applied afterwards. As a sanity check, the nearest words to *cancer* are *malignancy*, *prostate*, *breast*, *colorectal* and *tumour*. |
 | **Frozen BERT** | `bert-base-uncased` as a feature extractor, with fixed weights. We use mean pooling of the last layer, masking the padding with the `attention_mask`, which gives a 768-dimensional vector. Abstracts longer than 512 tokens are truncated. Only 0.09 % are affected (median 367 tokens, maximum 838), so splitting them into chunks is not worth it. A `StandardScaler` fitted on train is applied afterwards. The embeddings were computed on a Colab GPU and cached. |
 
 ### 4.5 Models
@@ -124,7 +124,7 @@ The contextual embeddings use the original text, without preprocessing.
 | Model | Hyperparameter search (on validation) |
 |---|---|
 | **Logistic regression** (scikit-learn) | `C` ∈ {0.01, 0.1, 1, 10, 100} × `class_weight` ∈ {None, balanced}: 10 combinations per representation. |
-| **MLP in PyTorch** | `Linear → ReLU → Dropout → Linear`, Adam (lr 1e-3, weight decay 1e-4), batch 128, cross-entropy. Search over hidden size ∈ {256, 512} × dropout ∈ {0.2, 0.5}. **Early stopping** on the validation macro F1 (patience 4, at most 40 epochs), restoring the best epoch. |
+| **MLP in PyTorch** | `Linear → ReLU → Dropout → Linear`, Adam (lr 1e-3, weight decay 1e-4), batch 128, cross-entropy. Search over hidden size ∈ {256, 512} × dropout ∈ {0.2, 0.5}. Early stopping on the validation macro F1 (patience 4, at most 40 epochs), restoring the best epoch. |
 | **Fine-tuned BERT** (Hugging Face) | `bert-base-uncased` + a classification layer. All weights are retrained: lr 2e-5, 3 epochs, 10 % warmup, weight decay 0.01, batch 16, fp16, at most 512 tokens. We keep the best epoch by validation macro F1 (`load_best_model_at_end`). Trained on a Colab T4 GPU. |
 
 ### 4.6 Metrics and significance
@@ -163,7 +163,7 @@ The contextual embeddings use the original text, without preprocessing.
 
 ![Word cloud](results/figures/wordcloud.png)
 
-The most frequent words (*project*, *new*, *research*, *data*…) are boilerplate, which justifies the
+The most frequent words (*project*, *new*, *research*, *data*…) are repetitive, which justifies the
 TF-IDF `max_df=0.5`. Per class, characteristic terms do appear: *cell*, *dna* and *molecular* in
 biology; *software* and *systems* in computer science; *legal* and *rights* in law.
 
@@ -221,14 +221,14 @@ the others (difference in test macro F1, 95 % CI):
 - **Every model beats the baseline by far** (0.005), but the macro F1 stays between 0.28 and 0.38.
   That is not a bad result, as section 5.4 shows: a large part of the ceiling comes from the label.
 - **LogReg + TF-IDF and the fine-tuned BERT are tied.** Their difference (+0.013) falls inside the
-  interval. Fine-tuning has a much higher **accuracy** (0.581 vs. 0.500), i.e. it gets more projects
+  interval. Fine-tuning has a much higher accuracy (0.581 vs. 0.500), i.e. it gets more projects
   of the large classes right, but this does not translate into a better macro F1: it does not improve
   on the small classes. A linear model trained in minutes on a CPU ties with one that needs a GPU for
   about 40 minutes.
 - **TF-IDF is the best representation** with both classifiers, with significant differences (0.04 or more). Word2Vec and frozen BERT are tied with each other
-  (≈0.28-0.32). To assign an area, **specific
-  technical terms** are the best clue. TF-IDF keeps them intact, while averaging embeddings (Word2Vec,
-  BERT mean pooling) dilutes them among the general vocabulary of the abstract. Frozen BERT, moreover,
+  (≈0.28-0.32). To assign an area, specific
+  technical terms are the best clue. TF-IDF keeps them intact, while averaging embeddings (Word2Vec,
+  BERT mean pooling) diminishes them among the general vocabulary of the abstract. Frozen BERT, moreover,
   was not trained for this task, and the jump from 0.296 to 0.369 after fine-tuning confirms it.
 - **The MLP does not improve on logistic regression**, and on TF-IDF it is even worse: with 22,000
   examples and 17,000 dimensions, the linear model is already well regularized and the hidden layer
@@ -250,7 +250,7 @@ the others (difference in test macro F1, 95 % CI):
 
 ![Per-class F1 vs. class size](results/figures/f1_vs_class_size.png)
 
-- **Classes with fewer than about 20 test projects are the ones that fail**, and their F1 is also very
+- Classes with fewer than about 20 test projects are the ones that fail, and their F1 is also very
   noisy (with 1-6 examples, a single hit moves the F1 from 0 to 0.3). Each of those classes weighs 1/39
   in the macro F1, and they explain much of the gap between accuracy and macro F1.
 - Size does not explain everything. *health sciences* has 92 test projects and only F1 = 0.28, because
@@ -263,7 +263,7 @@ the others (difference in test macro F1, 95 % CI):
 The matrix is row-normalized and ordered by level-1 category, so sibling classes form blocks along
 the diagonal.
 
-**Where do the models fail?** We measure two things on the test errors:
+We measure two things on the test errors:
 
 | Model | Errors | Between siblings (same level 1) | Prediction is **another label of the project** | Strict → "relaxed" accuracy |
 |---|---|---|---|---|
@@ -273,18 +273,18 @@ the diagonal.
 | LogReg + frozen BERT | 2,916 (60.8 %) | 35.5 % | 39.0 % | 39.2 % → 62.9 % |
 | *Random reference* | | *21.6 %* | | |
 
-- **Half of the errors are not real errors.** In 50-55 % of the mistakes of the best models, the
-  predicted class is **another level-2 category that the project also has**, just not the first one.
+- Half of the errors are not real errors. In 50-55 % of the mistakes of the best models, the
+  predicted class is*another level-2 category that the project also has, just not the first one.
   If any of the project's labels is accepted, the accuracy of LogReg + TF-IDF rises from 50 % to 75 %,
   and that of the fine-tuned BERT from 58 % to 81 %. This is the most important number of the work:
-  **a large part of the error comes from the ambiguity of the label, not from a failure of the
-  model**, as the assignment anticipated.
-- **The best models are also the ones that "fail well" the most**, with a larger share of errors that
+  a large part of the error comes from the ambiguity of the label, not from a failure of the
+  model, as the assignment anticipated.
+- The best models are also the ones that "fail well" the most, with a larger share of errors that
   are another valid label. Weak models (frozen BERT) have more "genuine" errors.
-- **Sibling confusions.** About 35 % of the errors happen inside the same level-1 branch, compared with
+- About 35 % of the errors happen inside the same level-1 branch, compared with
   the 21.6 % expected if the model made mistakes at random (proportionally to class size). The errors
   are structured by the taxonomy.
-- The **most frequent confusions** are sensible: *biological sciences* → *basic medicine* (43) and →
+- The most frequent confusions are sensible: *biological sciences* → *basic medicine* (43) and →
   *clinical medicine* (37), *basic medicine* ↔ *clinical medicine*, *computer and information
   sciences* ↔ *electrical engineering* (36 and 34) and *chemical sciences* → *physical sciences*.
   Several of them cross level-1 branches (biology is *natural sciences* and medicine is *medical and
@@ -293,10 +293,9 @@ the diagonal.
 
 ### 5.5 Level 1 of the hierarchy (6 classes)
 
-We repeat **the best configuration (LogReg + TF-IDF)** and, to compare the ranking of the
+We repeat the best configuration (LogReg + TF-IDF) and, to compare the ranking of the
 representations, all the other combinations too, with the 6 level-1 classes and the same protocol
-(hyperparameters are chosen again on validation). The fine-tuned BERT is also repeated at level 1
-(`RUN_FT_L1 = True`, on a Colab GPU).
+(hyperparameters are chosen again on validation). The fine-tuned BERT is also repeated at level 1.
 
 | Model | Val macro F1 | Test accuracy | **Test macro F1** | 95 % CI (test) |
 |---|---|---|---|---|
@@ -318,15 +317,12 @@ representations, all the other combinations too, with the 6 level-1 classes and 
 
 - **The macro F1 goes up from 0.38 to 0.62** with 6 classes for LogReg + TF-IDF, and the baseline also
   rises, from 0.005 to 0.094.
-- **The ranking of models does change.** At level 1 the **fine-tuned BERT is clearly the best model**
+- **The ranking of models does change.** At level 1 the fine-tuned BERT is clearly the best model
   (0.676, CI [0.653, 0.695]), and its interval does not overlap with that of LogReg + TF-IDF (0.618,
   CI [0.600, 0.635]). At level 2 both were tied. With 6 broad classes, each with thousands of
   examples, the fine-tuned model can exploit its understanding of the whole text, while at level 2 its
   advantage is lost in the small classes.
-- **Does the ranking of representations change?** With logistic regression, no: TF-IDF remains the
-  best. With the MLP, Word2Vec (0.601) moves slightly ahead of TF-IDF (0.590) and BERT (0.585), but the
-  differences are about 0.01, below the uncertainty (±0.02), so **we read them as a tie**.
-- What does change is the **gap**. At level 2, TF-IDF leads by 0.05-0.09; at level 1, the dense
+- At level 2, TF-IDF leads by 0.05-0.09; at level 1, the dense
   representations are only 0.02-0.05 behind. Telling 6 broad branches apart depends on the general
   topic of the text, which averaged embeddings capture well. Telling 39 fine areas apart needs the
   lexical detail that TF-IDF keeps.
@@ -339,64 +335,60 @@ representations, all the other combinations too, with the 6 level-1 classes and 
 
 **Conclusions**
 
-1. **Simple works.** A logistic regression on TF-IDF (macro F1 0.383) is the best configuration on
-   validation, and it is **statistically tied** with a fine-tuned BERT (0.369), which costs orders of
+1. A logistic regression on TF-IDF (macro F1 0.383) is the best configuration on
+   validation, and it is statistically tied with a fine-tuned BERT (0.369), which costs orders of
    magnitude more compute.
-2. **Vocabulary rules fine-grained classification.** TF-IDF significantly outperforms Word2Vec and
+2. Vocabulary rules fine-grained classification. TF-IDF significantly outperforms Word2Vec and
    frozen BERT at level 2. With 6 classes the advantage shrinks and the ranking holds (or ties), and
    the fine-tuned BERT becomes clearly the best model (0.676 vs. 0.618 for LogReg + TF-IDF).
-3. **The ceiling is in the label, not in the model.** About half of the errors of the best models
+3. The ceiling is in the label, not in the model. About half of the errors of the best models
    predict another category that the project also has. If any of its labels is accepted, the accuracy
    goes from 50 % to 75 % (from 58 % to 81 % with fine-tuning). The remaining errors concentrate
    between sibling or neighbouring areas.
-4. **Small classes are the weak spot.** Classes with fewer than about 20 test examples have an F1 close
+4. Classes with fewer than about 20 test examples have an F1 close
    to 0 and are the ones that pull the macro F1 down the most.
 
 **Limitations**
 
-- **A single split** for validation and test, without cross-validation or several seeds, in
+- A single split for validation and test, without cross-validation or several seeds, in
   particular for the fine-tuning and the MLP. Differences below about 0.02 macro F1 cannot be
   interpreted.
-- **The tiny classes** (1-6 test examples) have a very noisy F1, and so does the macro F1 because of them.
-- **Partly circular label.** According to the assignment, the EuroSciVoc terms were suggested by NLP
+- The tiny classes (1-6 test examples) have a very noisy F1, and so does the macro F1 because of them.
+- According to the assignment, the EuroSciVoc terms were suggested by NLP
   tools from the project descriptions themselves (and then validated by experts). Part of the success
   could be due to how the labels were generated. We have not quantified this.
-- **Single-label simplification.** Picking "the first one" is arbitrary and penalizes the model for
+- Single-label simplification. Picking "the first one" is arbitrary and penalizes the model for
   sensible answers.
-- The hyperparameter search is **moderate** (small grids), and **no other** contextual model than
+- The hyperparameter search is moderate (small grids), and no other contextual model than
   `bert-base-uncased` was explored.
-- The whole notebook was run on Google Colab with a GPU (CUDA). PyTorch models (the MLP) can differ
-  slightly between CPU and GPU even with the same seed.
 
 ## 7. Extension: multi-label classification
 
 The analysis in section 5.4 showed that about half of the "errors" of the single-label models are
 another category that the project also has. As the extension we therefore treat the problem as it
-really is: **each project can belong to several level-2 categories**. Notebook:
-[`code/Extension_Multilabel.ipynb`](code/Extension_Multilabel.ipynb) (run on Google Colab
-with a T4 GPU; it reads the data from Google Drive and writes its results back to Drive). Results and
+really is: each project can belong to several level-2 categories. Notebook:
+[`code/Extension_Multilabel.ipynb`](code/Extension_Multilabel.ipynb). Results and
 figures are in `results/extension/` and `results/extension/figures/`.
 
 ### 7.1 Setup
 
-- **Same projects, same split** as the basic project (22,365 / 4,793 / 4,793), same 39 classes and the
+- Same projects and same split as the basic project (22,365 / 4,793 / 4,793), same 39 classes and the
   same three representations (TF-IDF, Word2Vec, frozen BERT), all fitted on train only. Two projects
   whose only extra category (*other social sciences*) never appears as a first label lose that label,
   to keep the label space at 39 classes.
-- **Target**: a binary vector of 39 positions with **all** the level-2 categories of the project.
-  On average a project has **2.21 categories**; only **32.1 %** have a single one, which matches the
-  32 % quoted in the assignment.
-- **Models** (hyperparameters chosen on validation, as in the basic project):
+- Target: a binary vector of 39 positions with all the level-2 categories of the project.
+  On average a project has 2.21 categories; only 32.1 % have a single one.
+- Models (hyperparameters chosen on validation, as in the basic project):
   - **Logistic regression one-vs-rest**: 39 independent binary classifiers, `C` × `class_weight`.
   - **MLP in PyTorch**: same architecture, but 39 sigmoid outputs and `BCEWithLogitsLoss`; early
     stopping on the validation macro F1.
   - **Fine-tuned BERT**: `bert-base-uncased` with `problem_type="multi_label_classification"`
     (sigmoid + BCE), same training settings as the basic project (3 epochs, lr 2e-5).
-- **Decision threshold**, tuned on **validation** only: either one **global** threshold for all classes
-  or one **per class**. Every project gets at least one label (the most probable one if nothing passes
+- Decision threshold, tuned on validation only: either one global threshold for all classes
+  or one per class. Every project gets at least one label (the most probable one if nothing passes
   the threshold).
-- **Metrics**: macro F1 (main metric, as before), micro F1, subset accuracy (the predicted set is
-  exactly right), Hamming loss and **top-1 hit** (the most probable class is one of the project's
+- Metrics: macro F1 (main metric, as before), micro F1, subset accuracy (the predicted set is
+  exactly right), Hamming loss and top-1 hit (the most probable class is one of the project's
   categories, i.e. the multi-label version of the "relaxed accuracy" of section 5.4). 95 % bootstrap
   CIs and paired bootstrap on test.
 
@@ -425,45 +417,44 @@ is in [`results/extension/results_multilabel.csv`](results/extension/results_mul
 ![Multi-label model comparison](results/extension/figures/ml_model_comparison.png)
 
 **Paired bootstrap** (LogReg + TF-IDF with per-class thresholds vs…, difference in test macro F1):
-global thresholds −0.006 [−0.018, +0.005] (**not significant**); fine-tuned BERT +0.090 [+0.071, +0.109];
+global thresholds −0.006 [−0.018, +0.005] (not significant); fine-tuned BERT +0.090 [+0.071, +0.109];
 MLP + Word2Vec +0.081 [+0.064, +0.097]; LogReg + frozen BERT +0.080 [+0.064, +0.097]; and the
 single-label model of the basic project used as a one-label predictor +0.183 [+0.164, +0.202].
 All of them are significant except the threshold variant.
 
 ![Best multi-label model](results/extension/figures/ml_best_model.png)
 
-**Reading:**
 
-- **Predicting all the labels pays off.** Evaluated on the same multi-label ground truth, the
+
+- Evaluated on the same multi-label ground truth, the
   multi-label LogReg + TF-IDF reaches a macro F1 of 0.56-0.57 against 0.38 for the single-label model
   of the basic project (+0.18, significant), and a micro F1 of 0.64 against 0.47. Its most probable
-  class is a correct category for **81 %** of the projects (75 % for the single-label model), and it
+  class is a correct category for 81 % of the projects (75 % for the single-label model), and it
   predicts 2.15 labels per project, close to the true 2.21.
-- **The ranking of the basic project holds.** TF-IDF + logistic regression is again the best
+-  TF-IDF + logistic regression is again the best
   configuration, with significant differences of about 0.08-0.10 over Word2Vec and frozen BERT, which
   are tied with each other.
-- **Fine-tuned BERT wins on the "easy" metrics but not on macro F1.** It has the best top-1 hit
-  (0.821) and matches LogReg + TF-IDF on subset accuracy (0.222 vs 0.220) and micro F1 (0.636 vs
+- Fine-tuned BERT has the best top-1 hit (0.821) and matches LogReg + TF-IDF on subset accuracy (0.222 vs 0.220) and micro F1 (0.636 vs
   0.638), so it does well on the large categories. With only 3 epochs of BCE its probabilities for the small categories stay low (the
   global threshold chosen on validation is 0.15), and its macro F1 (0.47) is clearly below LogReg +
   TF-IDF. It is the same pattern as in the basic project: fine-tuning improves accuracy, not the small
   classes. Its validation macro F1 was still rising at epoch 3 (0.15 → 0.27 → 0.32 at threshold 0.5),
   so more epochs would probably help.
-- **Per-class thresholds overfit validation.** They raise the validation macro F1 of every model
+- Per-class thresholds overfit validation. They raise the validation macro F1 of every model
   (e.g. 0.557 → 0.592 for LogReg + TF-IDF), but on test they are not better than a single global
   threshold (−0.006, not significant). With few positives per class in validation, 39 thresholds are
   too many parameters. For the weaker models (dense representations, fine-tuned BERT) they still help,
   mainly by reducing the number of predicted labels.
-- **The MLP on TF-IDF fails with BCE** (macro F1 0.32). With 17,000 sparse inputs and 39 rare
+- The MLP on TF-IDF fails with BCE (macro F1 0.32). With 17,000 sparse inputs and 39 rare
   positive targets, the network keeps the probabilities of the small classes low before early
   stopping, while the same architecture works on the dense 200/768-dimensional representations. It is
   a negative result worth reporting: the linear one-vs-rest model is a much better fit for sparse TF-IDF.
-- **Subset accuracy stays low (≈0.22)**: getting the exact set of 2-3 categories right is hard, and
+- Subset accuracy stays low (≈0.22): getting the exact set of 2-3 categories right is hard, and
   the categories that co-occur most (*basic medicine* + *biological sciences*, *computer science* +
   *electrical engineering*, *biological sciences* + *clinical medicine*) are exactly the confusions
   found in section 5.4.
 
-**Conclusion of the extension.** Treating the problem as multi-label removes much of the "error" of
+**Conclusion:** Treating the problem as multi-label removes much of the "error" of
 the single-label setting: the same simple model (LogReg + TF-IDF) recovers the projects' categories
 with a macro F1 of 0.57 and puts a correct category first for 81 % of the projects. The limitations of
 the basic project still apply (single split, partly circular labels), plus one more: the thresholds are
