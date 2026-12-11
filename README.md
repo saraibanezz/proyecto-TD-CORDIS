@@ -225,6 +225,10 @@ the others (difference in test macro F1, 95 % CI):
   of the large classes right, but this does not translate into a better macro F1: it does not improve
   on the small classes. A linear model trained in minutes on a CPU ties with one that needs a GPU for
   about 40 minutes.
+  With more epochs BERT would probably improve, because its validation macro F1 was still rising
+  after the third one (0.273, 0.334 and 0.358). But it is not worth it: training a model that is so
+  much more complex and expensive for a small gain over TF-IDF, which is simple and fast, does not
+  pay off.
 - **TF-IDF is the best representation** with both classifiers, with significant differences (0.04 or more). Word2Vec and frozen BERT are tied with each other
   (≈0.28-0.32). To assign an area, specific
   technical terms are the best clue. TF-IDF keeps them intact, while averaging embeddings (Word2Vec,
@@ -337,7 +341,8 @@ representations, all the other combinations too, with the 6 level-1 classes and 
 
 1. A logistic regression on TF-IDF (macro F1 0.383) is the best configuration on
    validation, and it is statistically tied with a fine-tuned BERT (0.369), which costs orders of
-   magnitude more compute.
+   magnitude more compute. BERT would probably improve with more epochs, but such a complicated
+   model is not worth it for a small improvement over TF-IDF, which is much simpler.
 2. Vocabulary rules fine-grained classification. TF-IDF significantly outperforms Word2Vec and
    frozen BERT at level 2. With 6 classes the advantage shrinks and the ranking holds (or ties), and
    the fine-tuned BERT becomes clearly the best model (0.676 vs. 0.618 for LogReg + TF-IDF).
