@@ -16,8 +16,7 @@ problem is also solved as multi-label classification.
 5. [Results](#5-results)
 6. [Conclusions and limitations](#6-conclusions-and-limitations)
 7. [Extension: multi-label classification](#7-extension-multi-label-classification)
-8. [Future work](#8-future-work)
-9. [Authorship and sources](#9-authorship-and-sources)
+8. [Authorship and sources](#8-authorship-and-sources)
 
 ---
 
@@ -470,19 +469,7 @@ with a macro F1 of 0.57 and puts a correct category first for 81 % of the projec
 the basic project still apply (single split, partly circular labels), plus one more: the thresholds are
 tuned on a validation set where several classes have very few positives.
 
-## 8. Future work
-
-- **More fine-tuning epochs and a class-weighted BCE** (`pos_weight`) for the multi-label BERT, whose
-  validation F1 was still rising.
-- **Hierarchical classification.** Predict level 1 first and then level 2 conditioned on it, and
-  compare with the flat classifier.
-- **Zero-shot and few-shot classification with an LLM** served locally (Qwen, Mistral, Gemma),
-  evaluated on a subset of the test set, or with the Hugging Face NLI `zero-shot-classification` pipeline.
-- **What does the text add?** Compare a classifier that only uses metadata (cost, contribution,
-  duration, country, number of countries) with the text one and with one that combines both.
-- **Other contextual models**, such as SciBERT, which is specialized in scientific text.
-
-## 9. Authorship and sources
+## 8. Authorship and sources
 
 - Data: CORDIS, EU open data portal, through the course material.
 - The spaCy preprocessing pipeline and the TF-IDF and Word2Vec scheme follow the examples in
