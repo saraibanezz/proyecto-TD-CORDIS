@@ -477,5 +477,4 @@ tuned on a validation set where several classes have very few positives.
 - Libraries: pandas, scikit-learn, spaCy, Gensim, PyTorch, Hugging Face Transformers/Datasets,
   matplotlib, wordcloud.
 - Pretrained model: [`bert-base-uncased`](https://huggingface.co/bert-base-uncased) (Devlin et al., 2019).
-- An AI assistant was used to help organize the documentation and the
-  presentation. 
+- An AI assistant to help writing the code.
